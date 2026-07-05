@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sushi Sakura — Pedidos y reservas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #F3EFE6;
+    --paper-alt: #EAE3D4;
+    --ink: #1F2A44;
+    --ink-soft: #47527A;
+    --accent: #C4622D;
+    --accent-soft: #E8C7A8;
+    --line: #D8CFC0;
+    --success-bg: #E1EEE0;
+    --success-text: #2F5233;
+    --danger-bg: #F3DDD6;
+    --danger-text: #8C3A22;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    line-height: 1.6;
+  }
+  h1, h2, h3 {
+    font-family: 'Shippori Mincho', serif;
+    font-weight: 700;
+    margin: 0;
+    color: var(--ink);
+  }
+  a { color: inherit; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+  .eyebrow {
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 500;
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  /* ---- header ---- */
+  header {
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(243,239,230,0.92);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--line);
+  }
+  header .bar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 24px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-family: 'Shippori Mincho', serif; font-size: 20px; font-weight: 700; }
+  nav { display: flex; gap: 24px; font-size: 14px; }
+  nav a { text-decoration: none; opacity: 0.8; }
+  nav a:hover { opacity: 1; }
+
+  /* ---- wave signature ---- */
+  .wave-divider { width: 100%; height: 28px; display: block; }
+
+  /* ---- hero ---- */
+  .hero {
+    position: relative;
+    padding: 90px 24px 70px;
+    background: var(--ink);
+    color: var(--paper);
+    overflow: hidden;
+  }
+  .hero .seigaiha {
+    position: absolute; inset: 0; opacity: 0.14; pointer-events: none;
+  }
+  .hero-inner { position: relative; max-width: 720px; margin: 0 auto; text-align: center; }
+  .hero h1 {
+    color: var(--paper);
+    font-size: clamp(36px, 6vw, 58px);
+    line-height: 1.15;
+  }
+  .hero p.tag {
+    margin-top: 18px;
+    font-size: 17px;
+    color: var(--accent-soft);
+    max-width: 480px;
+    margin-left: auto; margin-right: auto;
+  }
+  .cta-row { margin-top: 32px; display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 13px 22px; border-radius: 4px;
+    font-size: 15px; font-weight: 500; text-decoration: none;
+    border: 1px solid transparent; cursor: pointer;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #A9531F; }
+  .btn-ghost { border-color: rgba(243,239,230,0.4); color: var(--paper); }
+  .btn-ghost:hover { border-color: var(--paper); }
+
+  /* ---- sections ---- */
+  section { padding: 64px 0; }
+  .section-head { margin-bottom: 36px; max-width: 560px; }
+  .section-head h2 { font-size: 30px; }
+  .section-head p { color: var(--ink-soft); margin-top: 10px; font-size: 15px; }
+
+  /* ---- menu ---- */
+  .menu-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 18px;
+  }
+  .dish {
+    background: #fff; border: 1px solid var(--line); border-radius: 4px;
+    padding: 18px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .dish-icon {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: var(--paper-alt); display: flex; align-items: center; justify-content: center;
+  }
+  .dish h3 { font-size: 17px; }
+  .dish p.desc { font-size: 13px; color: var(--ink-soft); margin: 0; min-height: 34px; }
+  .dish .row { display: flex; align-items: center; justify-content: space-between; margin-top: auto; }
+  .price { font-weight: 700; font-size: 15px; }
+  .add-btn {
+    border: 1px solid var(--ink); background: transparent; color: var(--ink);
+    border-radius: 4px; padding: 7px 12px; font-size: 13px; cursor: pointer;
+  }
+  .add-btn:hover { background: var(--ink); color: var(--paper); }
+
+  /* ---- cart bar ---- */
+  #cart-bar {
+    position: sticky; bottom: 16px; z-index: 25;
+    max-width: 1040px; margin: 24px auto 0; padding: 0 24px;
+    display: none;
+  }
+  #cart-bar.visible { display: block; }
+  .cart-inner {
+    background: var(--ink); color: var(--paper);
+    border-radius: 6px; padding: 14px 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  }
+  .cart-inner span.count { color: var(--accent-soft); font-size: 13px; }
+
+  /* ---- reservas ---- */
+  .day-tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .day-tab {
+    flex: 1; min-width: 90px; padding: 9px 6px; text-align: center;
+    border: 1px solid var(--line); background: #fff; border-radius: 4px;
+    font-size: 13px; cursor: pointer; font-family: inherit; color: var(--ink);
+  }
+  .day-tab.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .slot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 8px; }
+  .slot {
+    padding: 12px 6px; border-radius: 4px; font-size: 13px; font-weight: 500;
+    text-align: center; cursor: pointer; border: 1px solid var(--line);
+    font-family: inherit;
+  }
+  .slot.free { background: var(--success-bg); color: var(--success-text); }
+  .slot.taken { background: var(--danger-bg); color: var(--danger-text); }
+  .slot small { display: block; font-size: 11px; font-weight: 400; margin-top: 2px; }
+  .reserva-summary {
+    margin-top: 16px; padding: 12px 16px; background: #fff;
+    border: 1px solid var(--line); border-radius: 4px; font-size: 13px; color: var(--ink-soft);
+  }
+  #reserva-form { margin-top: 16px; display: none; gap: 10px; flex-wrap: wrap; }
+  #reserva-form.visible { display: flex; }
+  #reserva-form input {
+    flex: 1; min-width: 160px; padding: 10px 12px; border: 1px solid var(--line);
+    border-radius: 4px; font-family: inherit; font-size: 14px; background: #fff; color: var(--ink);
+  }
+
+  /* ---- ubicacion ---- */
+  .location-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 24px; align-items: stretch; }
+  .map-frame { border-radius: 4px; overflow: hidden; border: 1px solid var(--line); min-height: 300px; }
+  .map-frame iframe { width: 100%; height: 100%; min-height: 300px; border: 0; display: block; }
+  .info-card {
+    background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 24px;
+    display: flex; flex-direction: column; gap: 16px; justify-content: center;
+  }
+  .info-row { display: flex; gap: 12px; font-size: 14px; }
+  .info-row .label { color: var(--ink-soft); min-width: 90px; }
+  .qr-box { display: flex; align-items: center; gap: 14px; margin-top: 6px; }
+  .qr-box svg { flex-shrink: 0; }
+  .qr-note { font-size: 12px; color: var(--ink-soft); max-width: 180px; }
+
+  @media (max-width: 720px) {
+    .location-grid { grid-template-columns: 1fr; }
+    nav { display: none; }
+  }
+
+  /* ---- footer ---- */
+  footer {
+    background: var(--ink); color: var(--accent-soft);
+    padding: 32px 24px; text-align: center; font-size: 13px;
+  }
+  footer .socials { display: flex; justify-content: center; gap: 18px; margin-bottom: 14px; }
+  footer a.social { color: var(--paper); text-decoration: none; font-size: 14px; }
+
+  /* ---- whatsapp float ---- */
+  #wa-float {
+    position: fixed; bottom: 22px; right: 22px; z-index: 40;
+    width: 56px; height: 56px; border-radius: 50%;
+    background: var(--accent); display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.25); text-decoration: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .dish, .slot, .btn, .add-btn { transition: all 0.15s ease; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="bar wrap">
+    <div class="brand"><span>Sushi Sakura</span></div>
+    <nav>
+      <a href="#menu">Menú</a>
+      <a href="#reservas">Reservas</a>
+      <a href="#ubicacion">Ubicación</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <svg class="seigaiha" viewBox="0 0 400 100" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <pattern id="seigaiha" width="40" height="20" patternUnits="userSpaceOnUse">
+        <path d="M0 20 A20 20 0 0 1 40 20" fill="none" stroke="#F3EFE6" stroke-width="1.2"/>
+        <path d="M-20 20 A20 20 0 0 1 20 20" fill="none" stroke="#F3EFE6" stroke-width="1.2"/>
+        <path d="M20 20 A20 20 0 0 1 60 20" fill="none" stroke="#F3EFE6" stroke-width="1.2"/>
+      </pattern>
+    </defs>
+    <rect width="400" height="100" fill="url(#seigaiha)"/>
+  </svg>
+  <div class="hero-inner">
+    <span class="eyebrow" style="color: var(--accent-soft);">Providencia, Santiago</span>
+    <h1>Sushi Sakura</h1>
+    <p class="tag">Rolls frescos hechos al momento, pedidos directo por WhatsApp y mesa reservada sin llamadas.</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="#menu"><i>Ver menú y pedir</i></a>
+      <a class="btn btn-ghost" href="#reservas">Reservar mesa</a>
+    </div>
+  </div>
+</section>
+
+<!-- MENU -->
+<section id="menu" class="wrap">
+  <div class="section-head">
+    <span class="eyebrow">Menú</span>
+    <h2>Arma tu pedido</h2>
+    <p>Selecciona lo que quieres y envíalo directo por WhatsApp, sin apps ni registros.</p>
+  </div>
+
+  <div class="menu-grid" id="menu-grid"></div>
+</section>
+
+<div id="cart-bar">
+  <div class="cart-inner wrap">
+    <div>
+      <div style="font-weight:500;">Tu pedido</div>
+      <span class="count" id="cart-count">0 productos · $0</span>
+    </div>
+    <a class="btn btn-primary" id="send-order" href="#" target="_blank">Enviar pedido por WhatsApp</a>
+  </div>
+</div>
+
+<!-- RESERVAS -->
+<section id="reservas" class="wrap">
+  <div class="section-head">
+    <span class="eyebrow">Reservas</span>
+    <h2>Disponibilidad en tiempo real</h2>
+    <p>Elige un día y un horario libre. Tu solicitud se confirma por WhatsApp.</p>
+  </div>
+
+  <div class="day-tabs" id="day-tabs"></div>
+  <div class="slot-grid" id="slot-grid"></div>
+  <div class="reserva-summary" id="reserva-summary"></div>
+
+  <div id="reserva-form">
+    <input type="text" id="res-name" placeholder="Tu nombre">
+    <input type="tel" id="res-phone" placeholder="Tu teléfono">
+    <a class="btn btn-primary" id="confirm-reserva" href="#" target="_blank">Confirmar por WhatsApp</a>
+  </div>
+</section>
+
+<!-- UBICACION -->
+<section id="ubicacion" class="wrap">
+  <div class="section-head">
+    <span class="eyebrow">Ubicación</span>
+    <h2>Dónde encontrarnos</h2>
+  </div>
+
+  <div class="location-grid">
+    <div class="map-frame">
+      <iframe src="https://maps.google.com/maps?q=Providencia%2C%20Santiago%2C%20Chile&t=&z=15&ie=UTF8&iwloc=&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Ubicación de Sushi Sakura en el mapa"></iframe>
+    </div>
+    <div class="info-card">
+      <div class="info-row"><span class="label">Dirección</span><span>Av. Providencia 1234, Providencia</span></div>
+      <div class="info-row"><span class="label">Horario</span><span>Mar–Dom, 12:30–15:00 y 19:30–22:30</span></div>
+      <div class="info-row"><span class="label">Teléfono</span><span>+56 9 1234 5678</span></div>
+      <div class="qr-box">
+        <svg width="70" height="70" viewBox="0 0 70 70" role="img" aria-label="Código QR de ejemplo hacia el menú digital">
+          <rect width="70" height="70" fill="#fff"/>
+          <rect x="4" y="4" width="18" height="18" fill="#1F2A44"/>
+          <rect x="48" y="4" width="18" height="18" fill="#1F2A44"/>
+          <rect x="4" y="48" width="18" height="18" fill="#1F2A44"/>
+          <rect x="8" y="8" width="10" height="10" fill="#F3EFE6"/>
+          <rect x="52" y="8" width="10" height="10" fill="#F3EFE6"/>
+          <rect x="8" y="52" width="10" height="10" fill="#F3EFE6"/>
+          <rect x="26" y="4" width="4" height="4" fill="#1F2A44"/>
+          <rect x="34" y="4" width="4" height="4" fill="#1F2A44"/>
+          <rect x="26" y="12" width="4" height="4" fill="#1F2A44"/>
+          <rect x="30" y="30" width="10" height="10" fill="#1F2A44"/>
+          <rect x="44" y="30" width="4" height="4" fill="#1F2A44"/>
+          <rect x="30" y="44" width="4" height="4" fill="#1F2A44"/>
+          <rect x="52" y="30" width="4" height="4" fill="#1F2A44"/>
+          <rect x="26" y="52" width="4" height="4" fill="#1F2A44"/>
+          <rect x="34" y="58" width="4" height="4" fill="#1F2A44"/>
+          <rect x="44" y="44" width="4" height="4" fill="#1F2A44"/>
+          <rect x="52" y="52" width="10" height="10" fill="#1F2A44"/>
+        </svg>
+        <p class="qr-note">Este QR va impreso en las mesas y lleva directo al menú digital.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="socials">
+    <a class="social" href="#">Instagram</a>
+    <a class="social" href="#">Facebook</a>
+  </div>
+  <div>Sushi Sakura © 2026 · Sitio y sistema de pedidos por <span style="color: var(--paper);">Tu Estudio</span></div>
+</footer>
+
+<a id="wa-float" href="https://wa.me/56912345678" target="_blank" aria-label="Escribir por WhatsApp">
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.39 1.26 4.81L2 22l5.42-1.35a9.9 9.9 0 004.62 1.14h.01c5.46 0 9.9-4.45 9.9-9.9S17.5 2 12.04 2zm0 17.9a8 8 0 01-4.09-1.12l-.29-.17-3.22.8.82-3.17-.19-.3a7.9 7.9 0 01-1.24-4.23c0-4.38 3.57-7.94 7.95-7.94 4.38 0 7.94 3.56 7.94 7.94 0 4.38-3.56 7.99-7.68 7.99zm4.36-5.95c-.24-.12-1.42-.7-1.64-.78-.22-.08-.38-.12-.54.12-.16.24-.62.78-.76.94-.14.16-.28.18-.52.06-.24-.12-1-.37-1.9-1.17-.7-.62-1.18-1.39-1.32-1.63-.14-.24-.01-.37.1-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.54-1.3-.74-1.78-.19-.46-.39-.4-.54-.4-.14 0-.3-.02-.46-.02s-.42.06-.64.3c-.22.24-.84.82-.84 2s.86 2.32.98 2.48c.12.16 1.7 2.6 4.12 3.64.58.25 1.03.4 1.38.51.58.18 1.11.16 1.53.1.47-.07 1.42-.58 1.62-1.14.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.46-.28z"/></svg>
+</a>
+
+<script>
+  const menu = [
+    { id: 'california', name: 'Roll California', desc: 'Palta, kanikama, pepino, envuelto en sésamo.', price: 6500 },
+    { id: 'acevichado', name: 'Roll acevichado', desc: 'Salmón, palta y toque de leche de tigre.', price: 7500 },
+    { id: 'ebi', name: 'Roll ebi tempura', desc: 'Camarón frito, palta y salsa acevichada.', price: 7900 },
+    { id: 'sake', name: 'Roll sake philadelphia', desc: 'Salmón, queso crema, cebollín.', price: 7200 },
+    { id: 'vegetariano', name: 'Roll vegetariano', desc: 'Palta, pepino, zanahoria, pimentón.', price: 5900 },
+    { id: 'mixto', name: 'Combo mixto 20 piezas', desc: 'Selección de los rolls más pedidos.', price: 15900 },
+  ];
+
+  const cart = {};
+  const money = n => n.toLocaleString('es-CL', { style: 'currency', currency: 'CLP', maximumFractionDigits: 0 });
+
+  function renderMenu() {
+    const grid = document.getElementById('menu-grid');
+    grid.innerHTML = '';
+    menu.forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'dish';
+      card.innerHTML = `
+        <div class="dish-icon"><i class="ti ti-fish" aria-hidden="true"></i></div>
+        <h3>${item.name}</h3>
+        <p class="desc">${item.desc}</p>
+        <div class="row">
+          <span class="price">${money(item.price)}</span>
+          <button class="add-btn" data-id="${item.id}">Agregar</button>
+        </div>
+      `;
+      grid.appendChild(card);
+      card.querySelector('.add-btn').addEventListener('click', () => {
+        cart[item.id] = (cart[item.id] || 0) + 1;
+        updateCartBar();
+      });
+    });
+  }
+
+  function updateCartBar() {
+    const bar = document.getElementById('cart-bar');
+    const ids = Object.keys(cart);
+    const count = ids.reduce((sum, id) => sum + cart[id], 0);
+    const total = ids.reduce((sum, id) => sum + cart[id] * menu.find(m => m.id === id).price, 0);
+    document.getElementById('cart-count').textContent = `${count} producto(s) · ${money(total)}`;
+    bar.classList.toggle('visible', count > 0);
+
+    const lines = ids.map(id => {
+      const item = menu.find(m => m.id === id);
+      return `${cart[id]}x ${item.name} (${money(item.price)})`;
+    });
+    const text = encodeURIComponent(
+      `Hola! Quiero hacer un pedido:\n${lines.join('\n')}\nTotal: ${money(total)}\n\nNombre:\nDirección:`
+    );
+    document.getElementById('send-order').href = `https://wa.me/56912345678?text=${text}`;
+  }
+
+  renderMenu();
+
+  // ---- reservas ----
+  const days = ['Jue 3', 'Vie 4', 'Sáb 5', 'Dom 6'];
+  const hours = ['12:30','13:00','13:30','14:00','19:30','20:00','20:30','21:00','21:30'];
+  let resState = {};
+  days.forEach((d, di) => {
+    resState[di] = {};
+    hours.forEach((h, hi) => {
+      const seed = (di * 9 + hi * 3) % 5;
+      resState[di][h] = (seed === 0 || seed === 2) ? 'taken' : 'free';
+    });
+  });
+  let currentDay = 0;
+  let selectedSlot = null;
+
+  function renderDayTabs() {
+    const el = document.getElementById('day-tabs');
+    el.innerHTML = '';
+    days.forEach((d, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'day-tab' + (i === currentDay ? ' active' : '');
+      btn.textContent = d;
+      btn.addEventListener('click', () => { currentDay = i; selectedSlot = null; renderAll(); });
+      el.appendChild(btn);
+    });
+  }
+
+  function renderSlotGrid() {
+    const el = document.getElementById('slot-grid');
+    el.innerHTML = '';
+    hours.forEach(h => {
+      const status = resState[currentDay][h];
+      const btn = document.createElement('button');
+      btn.className = 'slot ' + status;
+      btn.innerHTML = `${h}<small>${status === 'free' ? 'libre' : 'ocupado'}</small>`;
+      if (status === 'free') {
+        btn.addEventListener('click', () => {
+          selectedSlot = h;
+          document.getElementById('reserva-form').classList.add('visible');
+          updateConfirmLink();
+        });
+      } else {
+        btn.disabled = true;
+        btn.style.cursor = 'not-allowed';
+      }
+      el.appendChild(btn);
+    });
+  }
+
+  function renderSummary() {
+    const total = hours.length;
+    const free = hours.filter(h => resState[currentDay][h] === 'free').length;
+    document.getElementById('reserva-summary').textContent =
+      `${days[currentDay]}: ${free} de ${total} horarios disponibles.` +
+      (selectedSlot ? ` Horario seleccionado: ${selectedSlot}.` : '');
+  }
+
+  function updateConfirmLink() {
+    const name = document.getElementById('res-name').value || '(sin nombre)';
+    const phone = document.getElementById('res-phone').value || '';
+    const text = encodeURIComponent(
+      `Hola! Quiero reservar mesa para ${days[currentDay]} a las ${selectedSlot}.\nNombre: ${name}\nTeléfono: ${phone}`
+    );
+    document.getElementById('confirm-reserva').href = `https://wa.me/56912345678?text=${text}`;
+  }
+
+  document.getElementById('res-name').addEventListener('input', updateConfirmLink);
+  document.getElementById('res-phone').addEventListener('input', updateConfirmLink);
+
+  function renderAll() {
+    renderDayTabs();
+    renderSlotGrid();
+    renderSummary();
+  }
+  renderAll();
+</script>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/2.44.0/tabler-icons.min.css">
+</body>
+</html>
